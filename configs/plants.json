@@ -1,0 +1,8 @@
+{
+  "53242": {"name": "P1", "coords": [41.28, -3.48], "altitude": 1205, "max_power": 2892, "first_day": "2020-08-06"},
+  "55713": {"name": "P2", "coords": [41.5, 1.81], "altitude": 259, "max_power": 7836, "first_day": "2020-10-30"},
+  "64190": {"name": "P3", "coords": [43.32, -8.37], "altitude": 21, "max_power": 16608, "first_day": "2020-10-30"},
+  "67165": {"name": "P4", "coords": [41.97, 2.24], "altitude": 516, "max_power": 6852, "first_day": "2020-10-30"},
+  "78480": {"name": "P5", "coords": [36.83, -4.14], "altitude": 303, "max_power": 3504, "first_day": "2020-11-03"},
+  "80872": {"name": "P6", "coords": [40.27, -3.92], "altitude": 609, "max_power": 5052, "first_day": "2021-11-24"}
+}

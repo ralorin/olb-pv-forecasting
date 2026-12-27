@@ -1,0 +1,81 @@
+# Experiments. Each task is one (experiment, regime, model[@variant]) and runs
+# every plant, fold and seed; finished files are skipped, so tasks can be rerun.
+defaults:
+  seeds: [0, 1, 2]
+  folds: [f0, f1, f2, f3, f4, f5, long]
+  min_train_days: 120     # plant-folds with less training data are skipped
+  n_jobs: 8
+
+experiments:
+  E1:   # reference benchmark: baselines and classic ML models
+    regimes: [id1h, id15, da]
+    models: [persistence, smart, clim, cliper, ridge, knn, svr, mlp, rf, xgb, lgbm, lgbm_kcs]   # lgbm_kcs: clear-sky-index target
+    contrib: [lgbm]       # store TreeSHAP attributions for these
+
+  E2:   # NWP gap filling: does an LSTM imputer pay off?
+    regimes: [id1h, da]
+    models: [lgbm, ridge, mlp]
+    imputers: [none, mean, interp, prevrun, knn, lstm, adaptive, entropy]
+    seeds: [0]
+
+  E2o:  # simulated NWP outages in the test block, causal fillers only (see pvf/features/outages.py)
+    regimes: [id1h, da]
+    models: [lgbm]
+    outages: [runs10, runs30, vars30]
+    fillers: [none, prevrun, lag24, mean, knn, prevrun_knn]
+    seeds: [0]
+
+  E3:   # feature selection and its stability across folds
+    regimes: [id1h, da]
+    models: [lgbm]
+    fs_methods: [gain, mi, perm]
+    fs_k: [10, 20, 40]
+    seeds: [0]
+
+  E4:   # deep sequence models
+    regimes: [id1h, id15, da]
+    models: [lstm, cnnlstm]
+
+  E5:   # global neural models and a time-series foundation model (zero-shot and LoRA)
+    regimes: [id1h, id15, da]
+    models: [nhits, tft, patchtst, chronos2, chronos2_ft]
+
+  E6:   # satellite modality (needs CAMS): tab-only vs sat-only vs fusion
+    regimes: [id15, id1h]
+    needs: cams
+    models: [lgbm, lgbm_sat, cnnlstm, sat_cnn, fusion_cnn, sat_convlstm, fusion_convlstm]
+
+  E7:   # probabilistic: quantile boosting, conformalised later in the report
+    regimes: [id1h, id15, da]
+    models: [lgbm_q]
+
+  E8:   # transfer: model trained on the other plants vs local model
+    regimes: [id1h, da]
+    models: [lgbm]
+    pooled: [lopo, all]
+    seeds: [0]
+
+  E9:   # lead-wise blend of saved forecasts, weights from the validation window (python -m pvf.blend)
+    regimes: [id15, id1h, da]   # a blend is skipped where a component does not exist (no satellite in da)
+    blends:
+      blend_chronos: [E1/lgbm, E5/chronos2]                 # no extra data over E1/E5
+      blend_sat: [E1/lgbm, E6/sat_convlstm]                 # adds the satellite nowcast
+      blend_all: [E1/lgbm, E6/sat_convlstm, E5/chronos2]
+      blend_kcs: [E1/lgbm_kcs, E5/chronos2]                 # as blend_chronos, LightGBM on the clear-sky index
+      blend_q: [E7/lgbm_q, E5/chronos2]                      # quantiles: weights on pinball, levels averaged
+      blend_ft: [E1/lgbm, E5/chronos2_ft]                   # LoRA-tuned Chronos-2 in place of zero-shot
+      blend_ft3: [E1/lgbm, E5/chronos2, E5/chronos2_ft]     # both Chronos-2 variants
+      blend_qft: [E7/lgbm_q, E5/chronos2_ft]
+      blend_qft3: [E7/lgbm_q, E5/chronos2, E5/chronos2_ft]
+      # online: weights refreshed every test day on the errors observed in the last `window` days
+      blend_chronos_w60: {parts: [E1/lgbm, E5/chronos2], window: 60}   # window = val_days, fixed in advance
+      blend_chronos_w30: {parts: [E1/lgbm, E5/chronos2], window: 30}   # sensitivity
+      blend_ft_w60: {parts: [E1/lgbm, E5/chronos2_ft], window: 60}
+      blend_q_w60: {parts: [E7/lgbm_q, E5/chronos2], window: 60}
+      blend_qft_w60: {parts: [E7/lgbm_q, E5/chronos2_ft], window: 60}
+      blend_pool_w60: {parts: [E8/lgbm@all, E5/chronos2], window: 60}   # LightGBM trained on every plant (one seed, no id15)
+      # reference combinations of the same two parts, weights from the validation window
+      blend_chronos_eq: {parts: [E1/lgbm, E5/chronos2], method: equal}     # plain mean
+      blend_chronos_sel: {parts: [E1/lgbm, E5/chronos2], method: select}   # best single part per lead
+      blend_chronos_inv: {parts: [E1/lgbm, E5/chronos2], method: invmse}   # Bates-Granger inverse MSE
+      blend_chronos_ols: {parts: [E1/lgbm, E5/chronos2], method: ols}      # linear stacking with intercept

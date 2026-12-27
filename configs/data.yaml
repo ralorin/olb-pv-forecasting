@@ -1,0 +1,59 @@
+# Paths accept ~ and ${VAR:-default}.
+paths:
+  data: ${PVF_DATA:-~/pvf_data}
+  results: ${PVF_RESULTS:-~/pvf_results}
+
+# PVOutput system ids, P1 to P6 in the article; details in plants.json
+plants: [53242, 55713, 64190, 67165, 78480, 80872]
+# Timestamps still unreliable after the DST fix (python -m pvf.article qc); reported with and without.
+qc_flagged: [53242]
+
+gfs:
+  ncar:
+    url: https://thredds.rda.ucar.edu/thredds/ncss/grid/files/g/d084001
+    box: [44.75, 35.5, -9.75, 3.75]   # north, south, west, east; every 9x9 plant window fits
+    start: 2020-08-01
+    end: 2023-04-18
+    # longest lead per run hour (3 h steps). Intra-day uses up to ~24 h with the
+    # older-run fallback; day-ahead takes the 00Z run (24-48 h) and falls back to 18Z.
+    max_lead_h: {0: 48, 6: 24, 12: 24, 18: 54}
+    # the E2o fallback walks back through older runs, which needs longer leads;
+    # only for the test period, in a separate store (download --store long)
+    long: {start: 2021-10-25, end: 2023-04-18, max_lead_h: 72}
+    workers: 4
+  latency_h: 5          # a run is usable this many hours after its nominal time
+  windows: [3, 9]       # square windows around the plant cell for mean and std
+
+targets:
+  last_day: 2023-04-18      # last day of PVOutput records
+
+regimes:
+  # horizon and history are counted in steps of freq. Intra-day forecasts are
+  # issued every hour. Every NWP value at target time T comes from the newest run
+  # already out at the earliest issue time that reaches T, i.e.
+  # run <= T - horizon - latency, so all models and leads share one NWP series.
+  id1h: {kind: intraday, freq: 1h, horizon: 6, history: 24}
+  id15: {kind: intraday, freq: 15min, horizon: 24, history: 96}
+  # Day-ahead: issued at 10 UTC on day D with the 00Z run of D, covers all of D+1.
+  da: {kind: dayahead, freq: 1h, horizon: 24, history: 48, issue_hour_utc: 10, run_hour_utc: 0}
+
+evaluation:
+  min_elevation_deg: 5      # metrics only where the sun is above this at target time
+  val_days: 60              # tail of each training window used for early stopping
+  folds:                    # expanding window, test blocks cover Nov 2021 to Apr 2023
+    - [2021-11-01, 2022-02-01]
+    - [2022-02-01, 2022-05-01]
+    - [2022-05-01, 2022-08-01]
+    - [2022-08-01, 2022-11-01]
+    - [2022-11-01, 2023-02-01]
+    - [2023-02-01, 2023-04-18]
+  # One block of five months forecast without refitting.
+  long_block: [2022-05-09, 2022-10-18]
+
+cams:
+  # Satellite-derived irradiance (Heliosat-4 on MSG) from the CAMS radiation service.
+  # Needs an ADS account and ~/.cdsapirc pointing at ads.atmosphere.copernicus.eu.
+  grid: 9                   # 9x9 points, same footprint as the GFS window
+  step_deg: 0.25
+  start: 2020-08-01
+  end: 2023-04-30

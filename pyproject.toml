@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pvf"
+version = "1.0.0"
+description = "Online lead-wise blending of a time-series foundation model and LightGBM for PV power forecasting"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+include = ["pvf*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

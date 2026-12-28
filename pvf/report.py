@@ -70,8 +70,7 @@ def common_cells(df: pd.DataFrame, what: str) -> pd.Series:
 
     Global models can forecast a plant whose own history is still too short for
     the per-plant models, so averaging each model over its own cells compares
-    different plant sets. Cells left out are printed, so that a failed run does
-    not shrink the comparison silently."""
+    different plant sets. The cells left out are printed, to notice runs that failed."""
     cells = df[CELL + ["model"]].drop_duplicates()
     have = cells.groupby(CELL)["model"].nunique()
     need = cells.groupby("regime")["model"].nunique()
@@ -171,7 +170,7 @@ def shap_table(exps, out: Path, tag: str):
 
 
 def interval_tables(out: Path):
-    """Raw and conformalised intervals per lead: quantile models get CQR, point models
+    """Raw and conformalized intervals per lead: quantile models get CQR, point models
     (LightGBM, the lead-wise blend) symmetric intervals from validation residuals."""
     rows = []
     sources = [("E7", None), ("E1", {"lgbm"}), ("E5", {"chronos2", "chronos2_ft"}),

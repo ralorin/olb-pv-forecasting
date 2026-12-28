@@ -6,7 +6,7 @@ variables below, so one (run, lead) weighs ~0.3 MB instead of ~500 MB.
 
 download  one HDF5 per day with the box for every run and lead. Days already on
           disk are skipped, so the download can be stopped and resumed.
-build     per plant, the 9x9 window around the plant cell reduced to the centre
+build     per plant, the 9x9 window around the plant cell reduced to the center
           value and the mean and std over 3x3 and 9x9.
           Period averages become 3-hourly means and every run is interpolated
           to hourly leads, so gfs.at_valid_times works unchanged.

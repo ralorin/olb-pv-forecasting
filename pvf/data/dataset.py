@@ -5,8 +5,8 @@ Two views of the same data:
            tree and linear models and by the baselines;
   windows  per issue time, the past sequence plus the covariates over the
            horizon, used by the sequence models.
-A row only uses what is known at its issue time: PV up to the last finished
-interval, NWP from runs that were already out, and sun geometry.
+A row only uses what is known at its issue time, that is PV up to the last
+finished interval, NWP runs already published and sun geometry.
 """
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def nwp_grid(gfs: pd.DataFrame, grid: pd.DatetimeIndex, reg: Regime, fallback: b
     """NWP at the middle of every interval of the grid, using the regime's run rule.
 
     With fallback, a value missing from the chosen run is taken from the run
-    6 h older at the same valid time (it was out even earlier, so no leak).
+    6 h older at the same valid time, which was published earlier.
     """
     run = reg.runs(grid)
     out = gfs_mod.at_valid_times(gfs, grid + reg.step / 2, run)

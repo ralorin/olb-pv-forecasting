@@ -1,13 +1,11 @@
 """Simulated NWP outages for the robustness part of E2 (experiment E2o).
 
-The archive has no missing runs, so gap filling can only be judged on gaps we
-make ourselves. Outages are applied to whole GFS runs, as they happen in
-operation (a run not delivered, or delivered without some fields), and only
-to the runs that feed the test block. Training and validation stay clean.
+The archive has almost no gaps, so we make them. As in operation, a whole GFS
+run is lost or arrives without some of its fields. Only the runs of the test
+block are changed, not those of training and validation.
 
-Only causal fillers are compared here: each one uses information that was
-available at issue time. Time interpolation and the bidirectional LSTM of E2
-look at values after the gap and are left out on purpose.
+The fillers use information available at issue time. Time interpolation and the
+bidirectional LSTM of E2 need values after the gap, so they are not here.
 """
 from __future__ import annotations
 
@@ -63,8 +61,8 @@ def mask_runs(gfs: pd.DataFrame, scenario: str, start: pd.Timestamp, end: pd.Tim
 def prevrun_fill(nwp: pd.DataFrame, older: pd.DataFrame, where: np.ndarray) -> pd.DataFrame:
     """Per cell, take the value of an older run where the current one is missing.
 
-    Call it with runs 6 h, 12 h, ... older in turn to get the newest run that
-    has the value, which is what an operational system does after an outage.
+    Call it with runs 6 h, 12 h, ... older, one after another, to get the newest
+    run that has the value.
     """
     out = nwp.copy()
     cols = [c for c in nwp.columns if c != "nwp_lead_h"]

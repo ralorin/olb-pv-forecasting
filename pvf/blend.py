@@ -1,38 +1,36 @@
-"""E9: lead-wise convex blend of forecasts already saved by other experiments.
+"""E9: blend forecasts saved by other experiments, with convex weights per lead.
 
     python -m pvf.blend [--regimes id1h ...] [--blends blend_sat ...]
 
-For every fold and lead, the weights (non-negative, summing to one, on a 0.05
-grid) minimise the daytime squared error on that fold's validation window,
-pooled over plants and seeds, and are then applied to the test block. Nothing
-is retrained and the test rows are never used to choose the weights. Some
-components stopped early on the same validation window, which makes the
-weights slightly optimistic for them; the test scores are not affected.
+Fixed weights. For each fold and lead we take the weights (non-negative, sum
+one, grid of 0.05) with the lowest daytime squared error on the validation
+window, pooling plants and seeds, and apply them to the test block. No model is
+retrained. Some components used the same window for early stopping, so their
+weights are slightly optimistic. The test scores are not affected.
 
-If every component carries the quantile columns (q0.05 ... q0.95), the
-weights minimise the mean pinball loss over those levels instead, and the
-quantiles are averaged with them (each component is monotone in the level, so
-the blend is too). The point forecast is then the blended median.
+Online weights (window: days). They are updated once per day inside the test
+block. For the issues of day D we use the rows whose target was observed in the
+window before D 00:00, and a target counts as observed one step after its time
+stamp. On the first test day that is the validation window, so the online blend
+starts from the fixed weights.
 
-With a window (in days), the weights are also refreshed once per day inside
-the test block: for the issues of day D they minimise the same loss over the
-rows whose target was observed in the window before D 00:00 (a target counts
-as observed one step after its time stamp). On the first test day this is the
-validation window itself, so the online blend starts from the static weights
-and then follows the errors of the block as they become known.
+Quantiles. If all components have the columns q0.05 ... q0.95, the weights
+minimize the mean pinball loss over the levels and are used to average the
+quantiles. The levels cannot cross, because they do not cross in the components.
+The point forecast is the blended median.
 
-Reference combinations, point forecasts only and weights from the validation
-window, set with {parts: [...], method: ...}: "equal" (plain mean), "select"
-(the single best component per lead), "invmse" (weights proportional to the
-inverse validation MSE, Bates and Granger) and "ols" (unconstrained least
-squares with intercept per lead, clipped at zero). The default, "grid", is the
-convex blend above.
+Other rules to compare with, for point forecasts and with weights from the
+validation window (method: ...):
+    equal    plain mean
+    select   the best single component of each lead
+    invmse   weights proportional to 1 / validation MSE (Bates and Granger)
+    ols      least squares with intercept per lead, clipped at zero
+    grid     the convex weights above (default)
 
-Components are "<exp>/<model>" in configs/plan.yaml, either as a list or as
-{parts: [...], window: days} for the online variant. A component saved with a
-single seed (a deterministic model) is reused for every seed of the others.
-Output: results/E9/<regime>/<blend>/<plant>_<fold>_s<seed>.parquet, read by
-pvf.report like any other model, and weights.csv next to them.
+configs/plan.yaml lists the components as "<exp>/<model>", in a plain list or in
+{parts: [...], window: days}. A component with one seed is used with every seed
+of the others. Output: results/E9/<regime>/<blend>/<plant>_<fold>_s<seed>.parquet,
+which pvf.report reads like any other model, and weights.csv next to them.
 """
 from __future__ import annotations
 
@@ -110,7 +108,7 @@ def row_loss(g: pd.DataFrame, col: dict, quant: bool, grid: np.ndarray, chunk: i
 
 def online_weights(table, col, quant, grid, window, static, elev):
     """Weights for every test row from the rows observed in the window before its issue day,
-    and the same weights as a table per (day, lead)."""
+    and the same weights in a table by (day, lead)."""
     rest = (table["split"] == "test").to_numpy()
     test = table[rest]
     step = pd.Series(np.sort(table["target"].unique())).diff().min()

@@ -16,7 +16,7 @@ def _hac_var(d: np.ndarray, lag: int) -> float:
 
 
 def dm_test(loss_a: np.ndarray, loss_b: np.ndarray, h: int = 1) -> dict[str, float]:
-    """Two-sided DM test on per-period losses; negative stat means a is better.
+    """Two-sided DM test on the loss of each period. A negative stat means a is better.
 
     h is the forecast horizon in periods; the long-run variance uses h-1
     Newey-West lags and the statistic gets the HLN small-sample factor.

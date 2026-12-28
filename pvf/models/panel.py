@@ -1,9 +1,9 @@
 """Global models trained on all plants at once: neuralforecast and Chronos-2.
 
-They do not fit the per-plant Model interface: each call takes every plant of
-a fold and returns (plant, issue, lead, yhat[, quantiles]) for the test block.
-NWP covariates use the centre cell only and gaps are interpolated, since
-neither library accepts missing covariates.
+Each call takes all the plants of a fold and returns (plant, issue, lead,
+yhat[, quantiles]) for the test block, so these classes do not follow the Model
+interface of the per-plant models. NWP covariates are those of the center cell,
+with gaps interpolated because the libraries do not accept missing covariates.
 """
 from __future__ import annotations
 
@@ -39,11 +39,11 @@ def _issues(d: PlantData, start, end) -> pd.DatetimeIndex:
 class NF:
     """neuralforecast TFT, NHITS or PatchTST through cross_validation (no refit).
 
-    Power is already capacity-normalised, so the default is no per-window
-    scaling (identity) on globally standardised covariates; per-window
-    robust/standard scaling hides the level of the day and the models drift
-    towards lagged persistence. scaler and loss were picked per model on the
-    validation windows (pvf/tune_panel.py, results/_tune/nf_val.csv).
+    Power is already divided by capacity, so by default the windows are not
+    scaled (identity) and the covariates are standardized globally. With robust
+    or standard scaling per window the models lose the level of the day and end
+    up close to persistence. The scaler and the loss of each model were chosen
+    on the validation windows (pvf/tune_panel.py, results/_tune/nf_val.csv).
     """
 
     def __init__(self, kind: str, max_steps: int = 3000, input_days: int = 2, scaler: str = "identity",
@@ -80,8 +80,8 @@ class NF:
         last_issue = min(v.max() for v in issues.values())
         first_issue = max(v.min() for v in issues.values())
         df_end = last_issue - reg.step + h * reg.step
-        # covariates standardised with pooled statistics from before the block, so that
-        # scaler_type="identity" works on capacity-normalised power and raw-unit NWP
+        # covariates standardized with pooled statistics from before the block, so that
+        # scaler_type="identity" works on capacity-normalized power and raw-unit NWP
         past = pd.concat([covariates(d)[d.grid < start] for d in datas.values()])
         mu, sd = past.mean(), past.std().replace(0, 1).fillna(1)
         frames = []

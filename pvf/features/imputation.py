@@ -1,8 +1,8 @@
 """Gap filling for the NWP series at valid time (experiment E2).
 
-All imputers learn from the training period only and are scored two ways:
-reconstruction error on artificial gaps, and the forecast error downstream.
-'prevrun' is not here: it is the fallback in dataset.nwp_grid.
+All imputers learn from the training period only. We score the reconstruction
+error on artificial gaps and the error of the forecasts made with the filled
+series. 'prevrun' is in dataset.nwp_grid (fallback).
 """
 from __future__ import annotations
 
@@ -102,7 +102,7 @@ def simulate_gaps(df: pd.DataFrame, cols: list[str], frac: float = 0.1, max_len:
 class LSTM(Imputer):
     """Bidirectional LSTM trained to rebuild artificially hidden values.
 
-    Trained inside each fold, so it never sees the test block.
+    It is trained inside each fold, on data before the test block.
     """
 
     def __init__(self, window: int = 48, hidden: int = 128, epochs: int = 30, batch: int = 128, seed: int = 0):
@@ -228,7 +228,7 @@ class Adaptive(Imputer):
 
 
 def spectral_entropy(x: pd.Series) -> float:
-    """Normalised entropy of the periodogram: near 0 for smooth, periodic series, near 1 for noise."""
+    """Normalized entropy of the periodogram: near 0 for smooth, periodic series, near 1 for noise."""
     v = x.interpolate(limit_direction="both").to_numpy(float)
     v = v[~np.isnan(v)]
     if len(v) < 64:
@@ -244,9 +244,10 @@ def spectral_entropy(x: pd.Series) -> float:
 class Predictability(Imputer):
     """LSTM for the more predictable variables, KNN for the rest.
 
-    Variables are ordered by spectral entropy on the training period and a
-    single cut-off is chosen on gaps simulated in the last 20% of train. The idea
-    is that the LSTM suits smooth fields and KNN noisy ones.
+    The LSTM should do better on smooth fields and KNN on noisy ones, so the
+    variables are sorted by spectral entropy on the training period and a single
+    cut-off is chosen on gaps simulated in the last 20% of train. In our data the
+    cut-off nearly always leaves every variable to the LSTM.
     """
 
     def __init__(self, seed: int = 0):

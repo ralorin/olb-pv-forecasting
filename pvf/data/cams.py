@@ -1,8 +1,8 @@
 """Satellite irradiance around each plant from the CAMS radiation service.
 
 CAMS-RAD (Heliosat-4 on Meteosat) is served as point time series, so the
-field is a g x g lattice of points with the GFS window's spacing. It stands in
-for the MSG imagery an operational nowcaster would read in near real time.
+field is a g x g grid of points with the spacing of the GFS window. A live
+system would read the satellite images instead.
 
 Needs an ADS account and ~/.cdsapirc with
     url: https://ads.atmosphere.copernicus.eu/api

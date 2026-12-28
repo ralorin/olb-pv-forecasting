@@ -1,7 +1,7 @@
 """Sun geometry and a clear-sky reference for PV power.
 
-NOAA approximations (about 0.5 deg error) are enough for day/night masks and a
-clear-sky index; they avoid a pvlib dependency in the tests.
+The NOAA approximations have an error of about 0.5 deg, enough for day/night
+masks and a clear-sky index, and the tests do not need pvlib.
 """
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def features(ts: pd.DatetimeIndex, lat: float, lon: float, step: pd.Timedelta) -
 
 
 def fit_clear_sky_scale(p: pd.Series, ghi_cs: pd.Series, elevation: pd.Series, q: float = 0.98) -> float:
-    """Capacity-normalised power per kW/m2 of clear-sky GHI on clear moments."""
+    """Capacity-normalized power per kW/m2 of clear-sky GHI on clear moments."""
     m = (elevation > 15) & (ghi_cs > 200) & p.notna()
     if m.sum() < 50:
         return 1.0

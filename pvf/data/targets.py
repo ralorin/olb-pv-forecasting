@@ -1,8 +1,8 @@
 """PV production targets.
 
 The source is the 5 min history downloaded by pvf.data.pvoutput. PVOutput stamps
-each record at the end of its interval and in the system's local time, so we
-check the time zone against solar noon instead of assuming it.
+each record at the end of its interval, in the local time of the system. Some
+loggers do not follow summer time, so we check the clock against solar noon.
 """
 from __future__ import annotations
 

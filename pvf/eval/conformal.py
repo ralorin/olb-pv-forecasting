@@ -49,8 +49,8 @@ def online(lo, hi, y, issue, target_end, alpha: float, q0: float = 0.0, gamma: f
     """Online quantile tracking on top of [lo, hi] (Angelopoulos et al., 2023).
 
     The offset q moves by gamma * (miss - alpha) each time a target is
-    observed, and a forecast only uses misses whose target ended by its issue
-    time, as it would run live. One offset per group (e.g. lead).
+    observed. A forecast only uses the misses whose target ended by its issue
+    time. One offset per group (e.g. lead).
     """
     n = len(y)
     groups = np.zeros(n, int) if groups is None else np.asarray(groups)

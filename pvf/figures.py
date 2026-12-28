@@ -22,14 +22,14 @@ from pvf import config
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
 SLOTS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 MARKERS = ["o", "s", "^", "D", "v", "P", "X", "*"]
-# colour follows the model, whatever subset a figure shows
+# each model keeps its color in every figure
 HEADLINE = ["lgbm", "xgb", "cnnlstm", "tft", "chronos2", "nhits", "ridge", "chronos2_ft"]
-# models outside the headline set stay grey and differ by dash pattern and marker
+# the other models are gray, with different dashes and markers
 OTHER = {"rf": ("#4d4d4d", "-.", "v"), "svr": ("#9a9a9a", ":", "*"), "knn": ("#4d4d4d", ":", "h"),
          "mlp": ("#9a9a9a", "-.", "p"), "lstm": ("#4d4d4d", (0, (5, 1.5)), "<"),
          "patchtst": ("#9a9a9a", (0, (5, 1.5)), ">"), "lgbm_sat": ("#4d4d4d", (0, (1, 1)), "d"),
          "lgbm_kcs": ("#4d4d4d", (0, (3, 1, 1, 1)), "H")}
-# E9 blends in ink, told apart by dash pattern and marker
+# E9 blends are black, with different dashes and markers
 OTHER.update({"blend_all": (INK, (0, (6, 1.5)), "*"), "blend_chronos": (INK, "-.", "x"), "blend_sat": (INK, (0, (1, 1)), "d"),
               "blend_q": (INK, (0, (3, 1, 1, 1)), "P"),
               "blend_kcs": (INK, (0, (5, 1.5)), "h"), "blend_ft": (INK, (0, (2, 1)), "X"),
@@ -82,7 +82,7 @@ def _dates(ax):
 
 
 def _heat(ax, t: pd.DataFrame, cmap, norm=None, fmt="{:.2f}"):
-    """Cells with a thin surface gap and the value written in each one."""
+    """Heat map with the value written in each cell."""
     v = t.to_numpy(float)
     m = ax.pcolormesh(v, cmap=cmap, norm=norm, edgecolors="white", linewidth=1.5)
     ax.set_xlim(0, v.shape[1])
@@ -138,7 +138,7 @@ def qc(names: dict | None = None):
     _out(fig, "qc_timestamps")
 
 
-MAIN_BLEND = "blend_chronos_w60"   # lgbm + zero-shot Chronos-2, online weights; the other E9 blends are ablations
+MAIN_BLEND = "blend_chronos_w60"   # lgbm + zero-shot Chronos-2 with online weights, the proposed method
 MAIN_QBLEND = "blend_q_w60"        # its quantile counterpart
 VARIANTS = {"lgbm_kcs", "lgbm_sat"}   # input or target variants of lgbm, left out of the lead figure
 
@@ -180,7 +180,7 @@ def lead(tag: str, n: int = 4):
     _out(fig, f"lead_{tag}")
 
 
-# E6: hue is the model family, line style and marker the inputs
+# E6: color for the model family, line style and marker for the inputs
 MODALITY = {"lgbm": (0, "PV+NWP"), "lgbm_sat": (0, "PV+NWP+sat"), "cnnlstm": (2, "PV+NWP"),
             "sat_convlstm": (2, "PV+sat"), "fusion_convlstm": (2, "PV+NWP+sat")}
 INPUTS = {"PV+NWP": ("-", "o"), "PV+sat": (":", "^"), "PV+NWP+sat": ("-.", "s")}
@@ -269,7 +269,7 @@ def blend(tag: str = "E1_E4_E5_E9"):
 
 def drift(model: str = MAIN_BLEND, part: str = "E5/chronos2"):
     """Daily weight of one part in an online blend: mean and range over leads, rolling folds
-    against the long block. Faint rules mark where a rolling fold starts."""
+    against the long block. Thin vertical lines mark the start of each rolling fold."""
     import matplotlib.dates as mdates
     import matplotlib.pyplot as plt
     regimes = [r for r in REGIME_NAME if config.results_dir("E9", r, model, "weights.csv").exists()]
@@ -299,7 +299,7 @@ def drift(model: str = MAIN_BLEND, part: str = "E5/chronos2"):
 
 
 def skill(tag: str, regime: str = "id1h", n: int = 8):
-    """Skill over smart persistence per plant and model (diverging, zero is grey)."""
+    """Skill over smart persistence per plant and model (gray at zero)."""
     import matplotlib.pyplot as plt
     from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
     pp, sm = _table(f"{tag}_per_plant.csv"), _table(f"{tag}_summary.csv")
@@ -320,7 +320,7 @@ def skill(tag: str, regime: str = "id1h", n: int = 8):
 
 
 def shap(tag: str, model: str = "lgbm", k: int = 15):
-    """Mean absolute TreeSHAP attribution, top features per regime."""
+    """Mean absolute TreeSHAP value of the top features of each regime."""
     import matplotlib.pyplot as plt
     t = _table(f"{tag}_shap.csv")
     t = t[t["model"] == model]
@@ -336,7 +336,7 @@ def shap(tag: str, model: str = "lgbm", k: int = 15):
     _out(fig, f"shap_{tag}_{model}")
 
 
-# interval rows, top to bottom: (model, method, label); colour by model family, marker by calibration
+# interval rows, top to bottom: (model, method, label); color by model family, marker by calibration
 INTERVALS = [("lgbm_q", "raw", "LightGBM quantile, raw"), ("lgbm_q", "cqr", "LightGBM quantile, CQR"),
              ("lgbm_q", "cqr_online", "LightGBM quantile, CQR online"),
              ("chronos2", "raw", "Chronos-2, raw"), ("chronos2", "cqr", "Chronos-2, CQR"),
@@ -375,7 +375,7 @@ def intervals(alpha: float = 0.1):
                 ax.set_title(REGIME_NAME[r], loc="left")
             ax.set_xlabel(f"Coverage (nominal {1 - alpha:.2f})" if stat == "picp" else "Winkler (lower is better)")
             ax.grid(axis="y", visible=False)
-            for k in range(1, len(rows)):   # thin rules between models
+            for k in range(1, len(rows)):   # thin lines between models
                 if rows[k][0] != rows[k - 1][0]:
                     ax.axhline(y[k] + 0.5, color=GRID, linewidth=0.8)
     axes[0, 0].set_yticks(y, [x[2] for x in rows])

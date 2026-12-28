@@ -124,7 +124,7 @@ OLDER_RUNS = 10     # E2o fallback goes back up to 60 h; the 72 h lead limit usu
 
 
 def outage(d: ds.PlantData, task: Task, start: pd.Timestamp, end: pd.Timestamp, seed: int) -> ds.PlantData:
-    """E2o: knock out GFS runs that feed the test block, then fill the gaps causally."""
+    """E2o: remove GFS runs from the test block and fill the gaps with what was known at issue time."""
     from pvf.data import gfs as gfs_mod
     from pvf.features import imputation, outages
     filler, scen = task.variant.split("+")
@@ -318,9 +318,10 @@ def run_pooled(task, plants, fold_list, seeds, n_jobs, val_days, min_days):
 
 
 def run_panel(task, plants, fold_list, seeds, val_days, min_days):
-    """Test rows from a model given the data before the block; validation rows
-    from a second run given the data before the validation window, so neither
-    split is seen by the model that predicts it (pvf.blend needs both)."""
+    """Test and validation rows of a global model (pvf.blend needs both).
+
+    The test rows come from a model that saw the data before the block, and the
+    validation rows from a second one that saw the data before the validation window."""
     datas_all = {p: plant_data(p, task) for p in config.load()["plants"]}
     model = registry.make(task.model)
     if task.model.startswith("chronos2"):

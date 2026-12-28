@@ -157,7 +157,7 @@ def lead(n: int = 5):
 
 
 def renamed():
-    """Figures of pvf.figures whose only change is the label of the proposed method."""
+    """Figures of pvf.figures with the label of the proposed method changed."""
     F._out = _out
     F.REGIME_NAME = {r: SHORT[r] for r in REGIMES}
     F.INTERVALS = [(m, k, l.replace("Quantile blend", "Quantile OLB").replace("Point blend", "OLB"))

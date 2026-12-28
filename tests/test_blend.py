@@ -14,7 +14,7 @@ def test_simplex_grid():
 def test_combine_skips_missing_components():
     P = np.array([[1.0, 3.0], [np.nan, 3.0], [1.0, np.nan]])
     assert np.allclose(blend.combine(P, np.array([0.5, 0.5])), [2.0, 3.0, 1.0])
-    # the only available component has zero weight: plain mean of what is there
+    # the only component available has zero weight, so we expect the plain mean
     assert np.allclose(blend.combine(P[2:], np.array([0.0, 1.0])), [1.0])
 
 
@@ -32,7 +32,7 @@ def _write(root, exp, model, seeds, good_at, rng, quantiles=False):
             for lead in (1, 2):
                 n = 200
                 y = truth[k, lead - 1]
-                # in the test block the accuracy is reversed: weights must come from val only
+                # the accuracy is reversed in the test block, so weights taken from it would show
                 good = (lead == good_at) == (split == "val")
                 noise = 0.01 if good else 0.2
                 d = pd.DataFrame({

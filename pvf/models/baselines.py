@@ -1,4 +1,4 @@
-"""Reference forecasts every learned model has to beat."""
+"""Reference forecasts."""
 from __future__ import annotations
 
 import numpy as np

@@ -59,8 +59,8 @@ def at_valid_times(gfs: pd.DataFrame, valid: pd.DatetimeIndex, run: pd.DatetimeI
 def intraday_run(target: pd.DatetimeIndex, latency_h: float, max_lead_h: float) -> pd.DatetimeIndex:
     """Newest 6-hourly run already out at the earliest issue time that reaches target.
 
-    The run depends only on the target time, so every model and every lead
-    sees the same NWP series and none of them can use a run issued later.
+    The run depends only on the target time, so all models and leads use the
+    same NWP series and never a later run.
     """
     return (target - pd.Timedelta(hours=max_lead_h + latency_h)).floor("6h")
 

@@ -1,4 +1,4 @@
-"""Row-wise models: linear, kernel, neighbours, forests and boosting."""
+"""Row-wise models: linear, kernel, neighbors, forests and boosting."""
 from __future__ import annotations
 
 import itertools
@@ -14,8 +14,8 @@ KCS_MIN_CS = 0.05   # as in dataset.clear_sky_index: below this the index is noi
 class Sk(Model):
     """scikit-learn regressor behind a median imputer and a scaler.
 
-    Kinds listed in GRID pick those settings on the daytime validation tail
-    (the MLP overfits the wide NWP feature set with the sklearn default L2).
+    The settings in GRID are chosen on the daytime rows of the validation window.
+    The MLP overfits with the default L2 of sklearn, given the many NWP features.
     """
 
     GRID = {"mlp": {"alpha": [1e-4, 1e-2, 1.0, 10.0]}}
@@ -74,10 +74,9 @@ class Sk(Model):
 class LGBM(Model):
     """LightGBM on power, or on the clear-sky index with target="kcs".
 
-    The kcs model fits y / sol_cs with weights sol_cs**2, so its loss is still
-    the squared error in power, and maps back with yhat = kcs_hat * sol_cs.
-    Trees cannot form the product of a lagged index and the clear-sky curve,
-    which is what persistence does at the first steps.
+    The kcs model fits y / sol_cs with weights sol_cs**2, which keeps the squared
+    error in power as the loss, and returns kcs_hat * sol_cs. Smart persistence is
+    a lagged index times the clear-sky curve, and trees cannot form that product.
     """
     stochastic = True
 

@@ -1,11 +1,9 @@
 """Sequence models in PyTorch.
 
-All of them share one layout: an encoder over the recent past (PV, clear-sky
-index, sun geometry), an optional satellite encoder over the last few
-clear-sky-index fields, and a per-lead head that also sees the covariates
-known for that lead (NWP and geometry). The variant decides which encoders
-exist, so the modality study (tab-only, sat-only, fusion) changes inputs and
-nothing else.
+They all have an encoder for the recent past (PV, clear-sky index, sun
+geometry), an optional satellite encoder for the last few clear-sky-index
+fields, and a head per lead that also sees the covariates of that lead (NWP and
+geometry). The variant (tab, sat, fusion) sets the inputs for E6.
 """
 from __future__ import annotations
 

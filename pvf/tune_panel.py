@@ -2,7 +2,7 @@
 
 Each configuration is trained on the data before the validation window of a
 fold (with its own early-stopping tail) and scored on that window: daytime
-nRMSE pooled over plants. Test blocks are never read.
+nRMSE pooled over plants. The test blocks are not used.
 
     python -m pvf.tune_panel [--models nhits tft patchtst] [--regimes id1h da] [--folds f1 f3]
 

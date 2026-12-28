@@ -1,11 +1,11 @@
-"""Numbers quoted in the text that the standard tables do not give.
+"""Numbers quoted in the text of the article that are not in its tables.
 
     python -m pvf.analysis
 
 ageing.csv    monthly nRMSE of the long block (one fit for the whole block) next to
               the rolling folds (refitted every quarter), on the same issue times
-oracle.csv    lead-wise weights fixed on validation, refreshed online, and chosen on
-              the test block itself (a bound, not a forecast)
+oracle.csv    weights per lead fixed on validation, updated online, and chosen on the
+              test block itself (only a bound, it could not be used to forecast)
 weights.csv   mean weight of the second component per lead, fixed and online
 """
 from __future__ import annotations

@@ -100,6 +100,12 @@ python -m pvf.article       # figures, same folder
 In the code the proposed method is called `blend_chronos_w60`, its quantile
 version `blend_q_w60` and the version with fixed weights `blend_chronos`.
 
+## Repeating the results
+
+On a GPU, CNN-LSTM, NHITS and the satellite fusion models do not repeat exactly,
+even with the same seed. In our reruns of one fold, their mean nRMSE differed by
+up to 0.005. The other GPU models gave identical forecasts.
+
 ## License
 
 GPL-3.0, see `LICENSE`. The data keep the terms of their providers: GFS and CAMS
